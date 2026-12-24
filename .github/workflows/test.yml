@@ -26,9 +26,11 @@ jobs:
           API_URL: ${{ secrets.API_URL }}
           TEST_PHONE: ${{ secrets.TEST_PHONE }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
-          TEST_LOGIN_CODE: ${{ secrets.TEST_LOGIN_CODE }}
+          TEST_LOGIN_CODE: ${{ secrets.TEST_LOGIN_CODE || '123456' }}
           REDIS_HOST: ${{ secrets.REDIS_HOST }}
-          REDIS_PORT: ${{ secrets.REDIS_PORT }}
+          REDIS_PORT: ${{ secrets.REDIS_PORT || '6379' }}
+          REDIS_DB: ${{ secrets.REDIS_DB || '0' }}
+          VERIFY_SSL: ${{ secrets.VERIFY_SSL || 'false' }}
         run: pytest api/tests -v -m "not integration"
 
       - name: Upload report
@@ -62,9 +64,11 @@ jobs:
           API_URL: ${{ secrets.API_URL }}
           TEST_PHONE: ${{ secrets.TEST_PHONE }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
-          TEST_LOGIN_CODE: ${{ secrets.TEST_LOGIN_CODE }}
+          TEST_LOGIN_CODE: ${{ secrets.TEST_LOGIN_CODE || '123456' }}
           REDIS_HOST: ${{ secrets.REDIS_HOST }}
-          REDIS_PORT: ${{ secrets.REDIS_PORT }}
+          REDIS_PORT: ${{ secrets.REDIS_PORT || '6379' }}
+          REDIS_DB: ${{ secrets.REDIS_DB || '0' }}
+          VERIFY_SSL: ${{ secrets.VERIFY_SSL || 'false' }}
         run: pytest ui/tests -v
 
       - name: Upload report and screenshots
