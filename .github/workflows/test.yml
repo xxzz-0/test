@@ -7,10 +7,25 @@ on:
 
 jobs:
   api-tests:
-    runs-on: ubuntu-latest
+    # 内网服务无法被公网 runner 访问；配了仓库变量 RUNNER_LABEL=self-hosted 即切到内网机器
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: 检查后端连通性
+        env:
+          API_URL: ${{ secrets.API_URL }}
+        run: |
+          if [ -z "$API_URL" ]; then
+            echo "::error::未配置 API_URL secret，测试将无法连接后端。请在 Settings → Secrets and variables → Actions 添加。"
+            exit 1
+          fi
+          code=$(curl -k -s -o /dev/null -w '%{http_code}' --max-time 10 "$API_URL/api/check-login/" || true)
+          if [ "$code" != "200" ]; then
+            echo "::error::$API_URL/api/check-login/ 不可达（HTTP ${code:-000}）。若地址是内网 IP，请改用 self-hosted runner。"
+            exit 1
+          fi
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -42,10 +57,24 @@ jobs:
           if-no-files-found: ignore
 
   ui-tests:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: 检查前端连通性
+        env:
+          BASE_URL: ${{ secrets.BASE_URL }}
+        run: |
+          if [ -z "$BASE_URL" ]; then
+            echo "::error::未配置 BASE_URL secret，UI 测试将无法打开页面。"
+            exit 1
+          fi
+          code=$(curl -k -s -o /dev/null -w '%{http_code}' --max-time 10 "$BASE_URL/" || true)
+          if [ "$code" != "200" ]; then
+            echo "::error::$BASE_URL 不可达（HTTP ${code:-000}）。若地址是内网 IP，请改用 self-hosted runner。"
+            exit 1
+          fi
 
       - name: Set up Python
         uses: actions/setup-python@v5
