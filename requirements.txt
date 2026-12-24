@@ -1,0 +1,8 @@
+pytest>=8.0
+requests>=2.31
+redis>=5.0
+python-dotenv>=1.0
+jsonschema>=4.20
+# Playwright 1.49+ 要求 Python>=3.9，3.8 只能停在 1.48
+playwright>=1.49; python_version >= "3.9"
+playwright==1.48.0; python_version < "3.9"
